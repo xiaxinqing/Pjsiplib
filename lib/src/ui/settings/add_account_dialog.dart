@@ -40,7 +40,7 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
   var _selectedTransport = SipTransport.udp;
   var _selectedMediaEncryption = MediaEncryptionMode.none;
   var _iceEnabled = false;
-  var _stunEnabled = true;
+  late bool _stunEnabled;
   var _turnEnabled = false;
   var _ipv6Enabled = false;
   var _selectedTurnTransport = TurnTransport.udp;
@@ -95,8 +95,7 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
     // UDP 分片，表现成“客户端发出 INVITE，但服务端没有任何反应”。
     // 所以新建线路默认不主动打开 ICE；需要复杂 NAT 穿透时由用户显式开启。
     _iceEnabled = account?.iceConfig.enabled ?? false;
-    // 与旧版本保持一致，STUN 默认开启；遇到特定服务端兼容问题时可单独关闭。
-    _stunEnabled = account?.iceConfig.stunEnabled ?? true;
+    _stunEnabled = (account?.iceConfig ?? const IceConfig()).stunEnabled;
     _turnEnabled = account?.turnConfig.enabled ?? false;
     _ipv6Enabled = account?.ipv6Enabled ?? false;
     _selectedTurnTransport = account?.turnConfig.transport ?? TurnTransport.udp;

@@ -516,12 +516,13 @@ void main() {
       username: '100',
       host: 'example.test',
       registrationStatus: 200,
+      iceConfig: const IceConfig(stunEnabled: true),
     );
     final disabled = online.copyWith(
       accId: 2,
       username: '101',
       registrationEnabled: false,
-      iceConfig: const IceConfig(enabled: true, stunEnabled: false),
+      iceConfig: const IceConfig(enabled: true),
     );
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.settings));
@@ -792,6 +793,7 @@ void main() {
       await tester.pump();
       expect(find.text(l10n.accountDialogUsername), findsOneWidget);
       expect(find.text(l10n.accountDialogServer), findsOneWidget);
+      expect(find.textContaining(l10n.accountDialogStunOff), findsOneWidget);
       await tester.tap(find.text(l10n.commonCancel).last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));

@@ -90,7 +90,7 @@ class MediaSecurityConfig {
 class IceConfig {
   const IceConfig({
     this.enabled = false,
-    this.stunEnabled = true,
+    this.stunEnabled = false,
     this.stunServer = '',
   });
 
