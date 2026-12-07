@@ -1,7 +1,18 @@
-part of '../../../main.dart';
+part of '../../../../main.dart';
 
 extension _HomeSettingsDiagnosticsTab on _MyHomePageState {
   Widget _buildDiagnosticsTab(PjsipUIState uiState, PjsipService service) {
+    return ListenableBuilder(
+      listenable: _diagnosticSettings,
+      builder: (context, _) =>
+          _buildDiagnosticSettingsContent(uiState, service),
+    );
+  }
+
+  Widget _buildDiagnosticSettingsContent(
+    PjsipUIState uiState,
+    PjsipService service,
+  ) {
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
@@ -12,8 +23,8 @@ extension _HomeSettingsDiagnosticsTab on _MyHomePageState {
             icon: AppIcons.diagnostics,
             children: [
               SwitchListTile(
-                value: _showDiagnosticLogs,
-                onChanged: (value) => _setDiagnosticLogsVisible(value),
+                value: _showDiagnosticLogs.value,
+                onChanged: (value) => _showDiagnosticLogs.value = value,
                 secondary: const Icon(AppIcons.receipt),
                 title: Text(l10n.diagnosticsShowLogs),
                 subtitle: Text(l10n.diagnosticsEventTypes),
@@ -28,26 +39,32 @@ extension _HomeSettingsDiagnosticsTab on _MyHomePageState {
               spacing: 8,
               runSpacing: 8,
               children: [
-                OutlinedButton.icon(
-                  onPressed: uiState.logs.isEmpty ? null : service.clearLogs,
-                  icon: const Icon(AppIcons.clean),
-                  label: Text(l10n.diagnosticsClearLogs),
+                FilledButton.icon(
+                  key: const Key('phoneDiagnosticsStart'),
+                  onPressed: _openPhoneDiagnostics,
+                  icon: const Icon(AppIcons.activity),
+                  label: Text(l10n.diagnosticsStart),
                 ),
                 OutlinedButton.icon(
-                  onPressed: _exportingDiagnosticLogs
+                  onPressed: _exportingDiagnosticLogs.value
                       ? null
                       : () => _exportDiagnosticLogs(service),
-                  icon: _exportingDiagnosticLogs
+                  icon: _exportingDiagnosticLogs.value
                       ? const SizedBox.square(
                           dimension: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(AppIcons.export),
                   label: Text(
-                    _exportingDiagnosticLogs
+                    _exportingDiagnosticLogs.value
                         ? l10n.diagnosticsExporting
                         : l10n.diagnosticsExportLogs,
                   ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: uiState.logs.isEmpty ? null : service.clearLogs,
+                  icon: const Icon(AppIcons.clean),
+                  label: Text(l10n.diagnosticsClearLogs),
                 ),
               ],
             ),
@@ -62,8 +79,11 @@ extension _HomeSettingsDiagnosticsTab on _MyHomePageState {
           ),
           const SizedBox(height: 12),
           Expanded(
-            child: _showDiagnosticLogs
-                ? _buildLogList(uiState)
+            child: _showDiagnosticLogs.value
+                ? PageStorage(
+                    bucket: _diagnosticLogScrollStorage,
+                    child: _buildLogList(uiState),
+                  )
                 : Center(child: Text(l10n.diagnosticsLogsHidden)),
           ),
         ],
@@ -71,12 +91,30 @@ extension _HomeSettingsDiagnosticsTab on _MyHomePageState {
     );
   }
 
+  Future<void> _openPhoneDiagnostics() {
+    return showPhoneDiagnosticsDialog(
+      context,
+      canEditLine: (uiState, account) =>
+          !_applicationRestarting &&
+          !uiState.isPhoneServiceRestarting &&
+          !uiState.hasCallOnAccount(account.accId) &&
+          !account.isRestoringPlaceholder &&
+          !account.registrationActionInProgress &&
+          account.restartPhase == SipAccountRestartPhase.none,
+      onEditLine: (uiState, account) => _showEditAccountDialog(
+        uiState,
+        ref.read(pjsipServiceProvider.notifier),
+        account,
+      ),
+    );
+  }
+
   /// 调起系统保存窗口并导出完整诊断日志。
   Future<void> _exportDiagnosticLogs(PjsipService service) async {
-    if (_exportingDiagnosticLogs) return;
+    if (_exportingDiagnosticLogs.value) return;
     final exportedMessage = context.l10n.diagnosticsExported;
     final failedMessage = context.l10n.diagnosticsExportFailed;
-    _update(() => _exportingDiagnosticLogs = true);
+    _exportingDiagnosticLogs.value = true;
     try {
       final path = await service.exportDiagnosticLogs();
       if (path != null) {
@@ -87,7 +125,7 @@ extension _HomeSettingsDiagnosticsTab on _MyHomePageState {
       ToastUtil.showError(failedMessage, longTime: true);
     } finally {
       if (mounted) {
-        _update(() => _exportingDiagnosticLogs = false);
+        _exportingDiagnosticLogs.value = false;
       }
     }
   }
@@ -99,6 +137,7 @@ extension _HomeSettingsDiagnosticsTab on _MyHomePageState {
         borderRadius: BorderRadius.circular(_radiusSm),
       ),
       child: ListView.builder(
+        key: const PageStorageKey('diagnosticLogList'),
         padding: const EdgeInsets.all(12),
         itemCount: uiState.logs.length,
         itemBuilder: (context, index) {

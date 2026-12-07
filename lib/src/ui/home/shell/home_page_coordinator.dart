@@ -134,9 +134,4 @@ extension _HomePageCoordinator on _MyHomePageState {
   void _selectOutgoingAccount(int? accountId) {
     _update(() => _selectedOutgoingAccountId = accountId);
   }
-
-  /// 控制诊断日志面板显示状态。
-  void _setDiagnosticLogsVisible(bool value) {
-    _update(() => _showDiagnosticLogs = value);
-  }
 }

@@ -54,7 +54,7 @@ extension PjsipNetworkOperations on PjsipService {
     _scheduleAutomaticRegistrationRecovery(reason: '应用回到前台');
   }
 
-  /// 启动 connectivity_plus 首次检测与持续监听。整个 PjsipService 生命周期
+  /// 启动本机网络首次检测与持续监听。整个 PjsipService 生命周期
   /// 只启动一次；Provider 销毁时由 _cleanup() 取消订阅。
   Future<void> _startConnectivityMonitoring() async {
     if (_connectivityMonitorStarted || _isDisposed) return;
@@ -108,7 +108,7 @@ extension PjsipNetworkOperations on PjsipService {
     _addLog('[网络诊断] $dialog表单打开时网络$result');
   }
 
-  /// 将 connectivity_plus 的多网络结果转换成 PJSIP 恢复事件。
+  /// 将系统的多网络结果转换成 PJSIP 恢复事件。
   ///
   /// connectivity_plus 7 可能同时返回 Wi-Fi、VPN、Ethernet 等多个类型，所以
   /// 使用 Set 比较并去掉 none。首次检测只同步状态，不触发不必要的 IP Change。
@@ -122,9 +122,9 @@ extension PjsipNetworkOperations on PjsipService {
         .toSet();
     final previousTypes = _lastConnectivityTypes;
     if (_connectivity is! WindowsLanConnectivity) {
-      final rawTypes = results.map((type) => type.name).join(',');
+      final types = results.map((type) => type.name).join(',');
       final decision = currentTypes.isEmpty ? '不可用' : '可用';
-      _recordNetworkDiagnostic('$source，插件原始类型=[$rawTypes]，判定=$decision');
+      _recordNetworkDiagnostic('$source，本机网络类型=[$types]，判定=$decision');
     }
 
     // checkConnectivity 与 stream 可能几乎同时返回；完全相同的结果直接去重。
@@ -184,6 +184,7 @@ extension PjsipNetworkOperations on PjsipService {
     Duration debounce = const Duration(milliseconds: 1200),
   }) {
     _networkChangeTimer?.cancel();
+    if (!isAvailable || interfaceChanged) _lineDiagnosticObservations.clear();
 
     if (!isAvailable) {
       // 离线时不反复 REGISTER，也不销毁 PJSUA；只记录待恢复。网络恢复后
@@ -285,6 +286,7 @@ extension PjsipNetworkOperations on PjsipService {
         continue;
       }
 
+      _lineDiagnosticObservations.remove(account.accId);
       final status = _bindings.pjsua_acc_set_registration(account.accId, 1);
       if (status == 0) {
         refreshed++;
@@ -391,6 +393,7 @@ extension PjsipNetworkOperations on PjsipService {
         continue;
       }
 
+      _lineDiagnosticObservations.remove(account.accId);
       final status = _bindings.pjsua_acc_set_registration(account.accId, 1);
       if (status == 0) {
         attempted++;
@@ -481,6 +484,7 @@ extension PjsipNetworkOperations on PjsipService {
 
   void _startIpChange(String reason) {
     _lastSipIpChangeAt = DateTime.now();
+    _lineDiagnosticObservations.clear();
     _startOutgoingMediaRecoveryCooldown('$reason：等待 ICE/STUN 媒体传输恢复');
     _refreshStunServersForCurrentAccounts('$reason 前');
     _pendingIpChange = false;

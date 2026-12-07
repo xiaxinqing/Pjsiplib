@@ -562,6 +562,17 @@ extension _PjsipNativeCallbacks on PjsipService {
               account?.registrationActionInProgress ?? false;
           if (account != null) {
             final wasRegistered = account.isRegistered;
+            _lineDiagnosticObservations[accId] = _SipRegistrationObservation(
+              sipStatus,
+              DateTime.now(),
+              sipStatus == 200 &&
+                  expires > 0 &&
+                  expires != 0xffffffff &&
+                  info.ref.reg_last_err == 0 &&
+                  _uiState.isNetworkAvailable &&
+                  !_pendingIpChange &&
+                  account.registrationEnabled,
+            );
             final updatedAccount = account.withRegistrationResult(
               status: sipStatus,
               statusText: statusText,
@@ -646,6 +657,7 @@ extension _PjsipNativeCallbacks on PjsipService {
       // [T2 enqueue] on_incoming_call 闭包入口
       _printLog('T2 enqueue', 'on_incoming_call: call=$callId, acc=$accId');
       _knownIncomingCallIds.add(callId);
+      _interruptDiagnosticAudioTest();
       _addLog('📞 收到来电！ID: $callId, 来自账号: $accId');
 
       using((Arena arena) {

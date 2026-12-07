@@ -9,6 +9,108 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get diagResultUnknown => 'Status could not be read';
+
+  @override
+  String get diagResultNoNetwork => 'No network connection';
+
+  @override
+  String diagResultNetwork(String types) {
+    return 'Connected via $types';
+  }
+
+  @override
+  String get diagResultEthernet => 'Ethernet';
+
+  @override
+  String get diagResultMobile => 'mobile data';
+
+  @override
+  String get diagResultOtherNetwork => 'local network';
+
+  @override
+  String get diagResultNetworkChanging =>
+      'Network is changing. Run the check again shortly.';
+
+  @override
+  String get diagResultRegistered => 'Account registered';
+
+  @override
+  String get diagResultRegistering => 'Registration in progress';
+
+  @override
+  String get diagResultUnregistered => 'Account is not registered';
+
+  @override
+  String get diagResultRejected => 'Registration rejected';
+
+  @override
+  String get diagResultRegUnknown => 'Registration unconfirmed';
+
+  @override
+  String get diagResultResponded => 'SIP server responded';
+
+  @override
+  String get diagResultTimeout => 'No SIP response received';
+
+  @override
+  String get diagResultUnconfirmed => 'Current SIP reachability unconfirmed';
+
+  @override
+  String get diagResultDns => 'Server address could not be resolved';
+
+  @override
+  String get diagResultTls => 'TLS handshake did not complete';
+
+  @override
+  String get diagResultSocket => 'Transport connection to the server failed';
+
+  @override
+  String get diagResultUnsupportedRoute =>
+      'This route cannot be probed independently';
+
+  @override
+  String get diagResultLineBusy => 'Line in use. Active probe skipped.';
+
+  @override
+  String get diagResultLineChanged => 'Line changed. Run diagnostics again.';
+
+  @override
+  String get diagResultNoAudioInfo => 'Device could not be confirmed';
+
+  @override
+  String get diagResultAudioIdentified => 'Audio device detected';
+
+  @override
+  String diagResultVolume(int value) {
+    return 'Volume $value%';
+  }
+
+  @override
+  String get diagResultMuted => 'Muted';
+
+  @override
+  String get diagResultRingerOff => 'Incoming ringtone off';
+
+  @override
+  String diagResultSummary(int total, int confirmed) {
+    return 'Registration confirmed for $confirmed of $total enabled lines';
+  }
+
+  @override
+  String get diagResultAllDisabled => 'All lines are disabled';
+
+  @override
+  String diagResultIssues(int count) {
+    return '$count checks need attention';
+  }
+
+  @override
+  String diagResultDefaultLineIssue(String name) {
+    return 'Default line “$name” needs attention';
+  }
+
+  @override
   String get appTitle => 'VPhone';
 
   @override
@@ -122,7 +224,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDiagnosticsDescription =>
-      'Device, registration, and call logs';
+      'Check the network, lines, and audio devices, and view logs';
 
   @override
   String get settingsAbout => 'About';
@@ -2053,6 +2155,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutEmailCopied => 'Email copied';
+
+  @override
+  String get diagnosticsStart => 'Run diagnostics';
+
+  @override
+  String get diagnosticsPhoneTitle => 'Phone diagnostics';
+
+  @override
+  String diagnosticsProgress(int done, int total) {
+    return '$done of $total checks complete';
+  }
+
+  @override
+  String get diagnosticsRerun => 'Run again';
+
+  @override
+  String get diagnosticsDone => 'Done';
+
+  @override
+  String get diagnosticsPending => 'Pending';
+
+  @override
+  String get diagnosticsChecking => 'Checking';
+
+  @override
+  String diagnosticsCheckingItem(String name) {
+    return 'Checking $name';
+  }
+
+  @override
+  String get diagnosticsPassed => 'Passed';
+
+  @override
+  String get diagnosticsWarning => 'Needs attention';
+
+  @override
+  String get diagnosticsFailed => 'Failed';
+
+  @override
+  String get diagnosticsSkipped => 'Skipped';
+
+  @override
+  String get diagnosticsRunFailed =>
+      'Diagnostics stopped. Run the checks again.';
+
+  @override
+  String get diagnosticsSipLines => 'SIP lines';
+
+  @override
+  String diagnosticsDefaultLine(String name) {
+    return '$name (default outgoing)';
+  }
+
+  @override
+  String get diagnosticsCheckLine => 'Check line settings';
+
+  @override
+  String get diagnosticsRecordAndPlay => 'Record and play back';
+
+  @override
+  String get diagnosticsSpeakerQuestion => 'Did you hear the test tone?';
+
+  @override
+  String get diagnosticsMicQuestion => 'Did you hear your recorded voice?';
+
+  @override
+  String get diagnosticsHeard => 'I heard it';
+
+  @override
+  String get diagnosticsNotHeard => 'I didn’t hear it';
+
+  @override
+  String get diagnosticsNoAudioAdvice =>
+      'No sound heard. Check the device, volume, and mute settings, then try again.';
+
+  @override
+  String get diagnosticsAudioBusy =>
+      'Audio is in use. Try again when it’s idle.';
+
+  @override
+  String get diagnosticsAudioUnavailable =>
+      'Test unavailable. Check the phone service and audio devices.';
+
+  @override
+  String get diagnosticsAudioInterrupted =>
+      'Test interrupted. Try again when audio is idle.';
+
+  @override
+  String get diagnosticsAudioFailed =>
+      'Audio test failed. Check the device and its permissions, then try again.';
+
+  @override
+  String get diagnosticsAfterCall => 'Available after the call';
 
   @override
   String get diagnosticsShowLogs => 'Show logs';

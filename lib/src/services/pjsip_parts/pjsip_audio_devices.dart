@@ -124,6 +124,8 @@ class _PjsipAudioRuntime {
   bool nativeDeviceEventsActive = false;
   bool nativeDeviceEventsStarting = false;
   int deviceMonitorSession = 0;
+  _DiagnosticAudioRun? diagnosticRun;
+  int speakerTestRunId = 0;
   Timer? speakerTestTimer;
   final List<Timer> bridgeReconnectTimers = <Timer>[];
 
@@ -768,19 +770,31 @@ extension PjsipAudioDeviceOperations on PjsipService {
   /// 5. 播放一小段时间后断开并销毁 player。
   ///
   /// 这样用户点“测试扬声器”时，听到的就是 PJSIP 当前输出设备，而不是系统默认声卡。
-  Future<void> testSpeakerOutput() async {
+  Future<void> testSpeakerOutput() {
+    _interruptDiagnosticAudioTest();
+    return _startSpeakerTest();
+  }
+
+  Future<void> _startSpeakerTest() async {
     if (!_uiState.isInitialized) {
       _addLog('⚠️ 请先初始化 PJSIP，再测试扬声器');
       return;
     }
 
     _stopSpeakerTestPlayer();
+    final testRunId = _audio.speakerTestRunId;
+    final diagnosticRun = _audio.diagnosticRun;
     _uiState = _uiState.copyWith(isSpeakerTesting: true, speakerLevel: 210);
     if (!_ensureSoundDeviceOpen('扬声器测试')) {
       _uiState = _uiState.copyWith(isSpeakerTesting: false, speakerLevel: 0);
       return;
     }
     final wavFile = await _ensureSpeakerTestWavFile();
+    if (_isDisposed ||
+        !_uiState.isInitialized ||
+        _audio.speakerTestRunId != testRunId) {
+      return;
+    }
     using((Arena arena) {
       final filename = arena<pj_str_t>();
       final path = wavFile.path.toNativeUtf8(allocator: arena);
@@ -828,10 +842,13 @@ extension PjsipAudioDeviceOperations on PjsipService {
       _audio.speakerTestPlayerPort = playerPort;
       _startAudioLevelTimer();
       _addLog('🔊 正在播放扬声器测试音');
-      _audio.speakerTestTimer = Timer(
-        const Duration(milliseconds: 750),
-        _stopSpeakerTestPlayer,
-      );
+      _audio.speakerTestTimer = Timer(const Duration(milliseconds: 750), () {
+        _stopSpeakerTestPlayer();
+        _completeDiagnosticAudioTest(
+          diagnosticRun,
+          DiagnosticAudioTestResult.completed,
+        );
+      });
     });
   }
 
@@ -847,7 +864,12 @@ extension PjsipAudioDeviceOperations on PjsipService {
   /// 这相当于把“本地麦克风”接到“临时录音器”。录音器只是为了让 PJSIP 真正采集
   /// 麦克风流，UI 读取 recorder 端口和声卡端口的电平后展示百分比。停止测试时会
   /// 断开连接并销毁 recorder。
-  Future<void> setMicrophoneTesting(bool enabled) async {
+  Future<void> setMicrophoneTesting(bool enabled) {
+    _interruptDiagnosticAudioTest();
+    return _setMicrophoneTesting(enabled);
+  }
+
+  Future<void> _setMicrophoneTesting(bool enabled) async {
     if (!_uiState.isInitialized) {
       _addLog('⚠️ 请先初始化 PJSIP，再测试麦克风');
       return;
@@ -895,20 +917,34 @@ extension PjsipAudioDeviceOperations on PjsipService {
       microphoneTestRemainingSeconds: _microphoneTestRecordSeconds,
       microphoneLevel: 0,
     );
-    await setAudioDevices(
-      captureDeviceId: _uiState.selectedCaptureDeviceId,
-      playbackDeviceId: _uiState.selectedPlaybackDeviceId,
-      markManual: false,
-      reason: '麦克风测试：打开当前音频设备',
-      forceReapply: true,
-    );
-    if (!_uiState.isInitialized ||
+    if (_audio.diagnosticRun != null) {
+      if (!_ensureSoundDeviceOpen('麦克风测试', captureRequired: true) ||
+          _audio.soundDeviceSpeakerOnlyFallback) {
+        return;
+      }
+    } else {
+      await setAudioDevices(
+        captureDeviceId: _uiState.selectedCaptureDeviceId,
+        playbackDeviceId: _uiState.selectedPlaybackDeviceId,
+        markManual: false,
+        reason: '麦克风测试：打开当前音频设备',
+        forceReapply: true,
+      );
+    }
+    if (_isDisposed ||
+        !_uiState.isInitialized ||
+        _audio.microphoneTestRunId != testRunId ||
         !_uiState.isMicrophoneTesting ||
         _uiState.microphoneTestPhase != PjsipMicrophoneTestPhase.recording) {
       return;
     }
 
     final wavFile = await _prepareMicrophoneTestWavFile();
+    if (_isDisposed ||
+        !_uiState.isInitialized ||
+        _audio.microphoneTestRunId != testRunId) {
+      return;
+    }
     _audio.microphoneTestWavFile = wavFile;
     using((Arena arena) {
       final filename = arena<pj_str_t>();
@@ -1018,6 +1054,10 @@ extension PjsipAudioDeviceOperations on PjsipService {
   /// - 直接断开并销毁 recorder/player；
   /// - 清理 timer 和 UI 电平，避免弹窗关闭后继续占用声卡或后台录音。
   void cancelAudioTests() {
+    _completeDiagnosticAudioTest(
+      _audio.diagnosticRun,
+      DiagnosticAudioTestResult.interrupted,
+    );
     final hadAudioTest =
         _uiState.isMicrophoneTesting ||
         _uiState.isSpeakerTesting ||
@@ -1059,8 +1099,30 @@ extension PjsipAudioDeviceOperations on PjsipService {
     File wavFile,
     int testRunId,
   ) async {
+    final diagnosticRun = _audio.diagnosticRun;
+    try {
+      await _playMicrophoneTestRecording(wavFile, testRunId, diagnosticRun);
+    } catch (error) {
+      if (diagnosticRun == null) rethrow;
+      debugPrint(
+        'Audio diagnostic could not play the microphone recording: $error',
+      );
+    }
+    if (diagnosticRun != null &&
+        identical(_audio.diagnosticRun, diagnosticRun) &&
+        _audio.microphoneTestPlayerId == null) {
+      _failDiagnosticAudioTest(diagnosticRun);
+    }
+  }
+
+  Future<void> _playMicrophoneTestRecording(
+    File wavFile,
+    int testRunId,
+    _DiagnosticAudioRun? diagnosticRun,
+  ) async {
     _audio.microphoneTestTimer = null;
-    if (!_uiState.isInitialized ||
+    if (_isDisposed ||
+        !_uiState.isInitialized ||
         !_uiState.isMicrophoneTesting ||
         _audio.microphoneTestRunId != testRunId) {
       return;
@@ -1077,13 +1139,19 @@ extension PjsipAudioDeviceOperations on PjsipService {
     // WAV 头和数据长度在 recorder close 时才最终写入，立刻播放可能得到
     // PJMEDIA_EWAVETOOSHORT(220182)。
     await Future<void>.delayed(_microphoneTestPlaybackPrepareDelay);
-    if (!_uiState.isInitialized ||
+    if (_isDisposed ||
+        !_uiState.isInitialized ||
         !_uiState.isMicrophoneTesting ||
         _audio.microphoneTestRunId != testRunId) {
       return;
     }
 
     final fileSize = await wavFile.exists() ? await wavFile.length() : 0;
+    if (_isDisposed ||
+        !_uiState.isInitialized ||
+        _audio.microphoneTestRunId != testRunId) {
+      return;
+    }
     if (fileSize <= 44) {
       _audio.microphoneTestWavFile = null;
       _uiState = _uiState.copyWith(
@@ -1170,6 +1238,10 @@ extension PjsipAudioDeviceOperations on PjsipService {
         const Duration(milliseconds: 3300),
         () {
           _stopMicrophoneTestPlayer();
+          _completeDiagnosticAudioTest(
+            diagnosticRun,
+            DiagnosticAudioTestResult.completed,
+          );
         },
       );
     });
@@ -1380,21 +1452,25 @@ extension PjsipAudioDeviceOperations on PjsipService {
   ///
   /// Windows 设备名缓冲区为 128 字节，其他桌面平台为 64 字节。平台差异只在
   /// 这个边界函数内处理，后续设备过滤、自动切换和 UI 都不需要知道 FFI 布局。
-  List<PjsipAudioDevice>? _enumerateAudioDevices(Arena arena, int maxDevices) {
+  List<PjsipAudioDevice>? _enumerateAudioDevices(
+    Arena arena,
+    int maxDevices, {
+    bool logFailure = true,
+  }) {
     final count = arena<ffi.UnsignedInt>();
     count.value = maxDevices;
 
     if (Platform.isWindows) {
       final enumerate = _audio.pjsuaEnumWindowsAudioDevices;
       if (enumerate == null) {
-        _addLog('❌ Windows 音频设备枚举函数不可用');
+        if (logFailure) _addLog('❌ Windows 音频设备枚举函数不可用');
         return null;
       }
 
       final devices = arena<_WindowsPjmediaAudioDeviceInfo>(maxDevices);
       final status = enumerate(devices, count);
       if (status != 0) {
-        _addLog('❌ 枚举音频设备失败: pj_status=$status');
+        if (logFailure) _addLog('❌ 枚举音频设备失败: pj_status=$status');
         return null;
       }
 
@@ -1414,7 +1490,7 @@ extension PjsipAudioDeviceOperations on PjsipService {
     final devices = arena<pjmedia_aud_dev_info>(maxDevices);
     final status = _bindings.pjsua_enum_aud_devs(devices, count);
     if (status != 0) {
-      _addLog('❌ 枚举音频设备失败: pj_status=$status');
+      if (logFailure) _addLog('❌ 枚举音频设备失败: pj_status=$status');
       return null;
     }
 
@@ -2939,6 +3015,7 @@ extension PjsipAudioDeviceOperations on PjsipService {
   }
 
   void _stopSpeakerTestPlayer({bool updateUi = true}) {
+    _audio.speakerTestRunId++;
     _audio.speakerTestTimer?.cancel();
     _audio.speakerTestTimer = null;
 
@@ -3060,6 +3137,17 @@ extension PjsipAudioDeviceOperations on PjsipService {
   }
 
   Future<File> _prepareMicrophoneTestWavFile() async {
+    final diagnosticRun = _audio.diagnosticRun;
+    if (diagnosticRun != null) {
+      final directory = await Directory.systemTemp.createTemp('vphone-audio-');
+      final file = File('${directory.path}/microphone.wav');
+      if (identical(_audio.diagnosticRun, diagnosticRun)) {
+        diagnosticRun.recordingDirectory = directory;
+      } else {
+        await _deleteDiagnosticRecording(directory);
+      }
+      return file;
+    }
     final file = File('${Directory.systemTemp.path}/pjsip_microphone_test.wav');
     if (await file.exists()) {
       await file.delete();

@@ -162,13 +162,15 @@ extension PjsipAudioPermissionOperations on PjsipService {
     };
   }
 
-  Future<String?> _readMacOsMicrophoneAuthorizationStatus() async {
+  Future<String?> _readMacOsMicrophoneAuthorizationStatus({
+    bool logFailure = true,
+  }) async {
     try {
       return await _macOsAudioPermissionChannel.invokeMethod<String>(
         'microphoneAuthorizationStatus',
       );
     } on PlatformException catch (error) {
-      _addLog('⚠️ 读取 macOS 麦克风权限失败: ${error.code}');
+      if (logFailure) _addLog('⚠️ 读取 macOS 麦克风权限失败: ${error.code}');
       return null;
     } on MissingPluginException {
       // 非 macOS 或热重载后通道短暂不可用时，不影响 PJSIP 自身音频流程。

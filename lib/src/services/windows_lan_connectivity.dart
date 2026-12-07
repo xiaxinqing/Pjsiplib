@@ -6,7 +6,7 @@ import 'package:win32/win32.dart' show COMException;
 
 import 'windows_lan_probe.dart';
 
-/// SIP can use a local network even when Windows reports no Internet access.
+/// Windows 显示无法访问公网时，SIP 仍可通过局域网连接。
 class WindowsLanConnectivity implements Connectivity {
   WindowsLanConnectivity({
     ConnectivityPlatform? platform,
@@ -20,8 +20,7 @@ class WindowsLanConnectivity implements Connectivity {
   int _revision = 0;
   late Future<List<ConnectivityResult>> _latestResult;
 
-  // Startup/resume queries can overlap network events. Give both callers the
-  // newest result if a slower LAN query completes after the connection changed.
+  // 启动或恢复时的查询可能与网络变化通知重叠。若较早的局域网查询最后才完成，两处均使用最新结果。
   Future<List<ConnectivityResult>> _track(
     String source, {
     List<ConnectivityResult>? eventTypes,
@@ -86,8 +85,7 @@ class WindowsLanConnectivity implements Connectivity {
     String source = '主动查询',
   }) => _track(source);
 
-  // One LAN cable can produce 'none' on both unplug and reconnect. Listen
-  // before Connectivity's distinct() so both Windows notifications get checked.
+  // 拔线和重新插线都可能上报 none。在 Connectivity 调用 distinct() 去重前监听，保证两次通知都触发检查。
   @override
   Stream<List<ConnectivityResult>> get onConnectivityChanged => _platform
       .onConnectivityChanged

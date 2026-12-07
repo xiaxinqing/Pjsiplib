@@ -99,6 +99,186 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// No description provided for @diagResultUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次未能读取状态'**
+  String get diagResultUnknown;
+
+  /// No description provided for @diagResultNoNetwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机未连接到网络'**
+  String get diagResultNoNetwork;
+
+  /// No description provided for @diagResultNetwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'已连接{types}'**
+  String diagResultNetwork(String types);
+
+  /// No description provided for @diagResultEthernet.
+  ///
+  /// In zh, this message translates to:
+  /// **'有线网络'**
+  String get diagResultEthernet;
+
+  /// No description provided for @diagResultMobile.
+  ///
+  /// In zh, this message translates to:
+  /// **'移动网络'**
+  String get diagResultMobile;
+
+  /// No description provided for @diagResultOtherNetwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'本地网络'**
+  String get diagResultOtherNetwork;
+
+  /// No description provided for @diagResultNetworkChanging.
+  ///
+  /// In zh, this message translates to:
+  /// **'网络正在切换，稍后重新检测'**
+  String get diagResultNetworkChanging;
+
+  /// No description provided for @diagResultRegistered.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号已注册'**
+  String get diagResultRegistered;
+
+  /// No description provided for @diagResultRegistering.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在注册'**
+  String get diagResultRegistering;
+
+  /// No description provided for @diagResultUnregistered.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号未注册'**
+  String get diagResultUnregistered;
+
+  /// No description provided for @diagResultRejected.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器拒绝注册'**
+  String get diagResultRejected;
+
+  /// No description provided for @diagResultRegUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册状态待确认'**
+  String get diagResultRegUnknown;
+
+  /// No description provided for @diagResultResponded.
+  ///
+  /// In zh, this message translates to:
+  /// **'SIP 节点已响应'**
+  String get diagResultResponded;
+
+  /// No description provided for @diagResultTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次未收到 SIP 响应'**
+  String get diagResultTimeout;
+
+  /// No description provided for @diagResultUnconfirmed.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次信令状态待确认'**
+  String get diagResultUnconfirmed;
+
+  /// No description provided for @diagResultDns.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器地址解析失败'**
+  String get diagResultDns;
+
+  /// No description provided for @diagResultTls.
+  ///
+  /// In zh, this message translates to:
+  /// **'TLS 握手未完成'**
+  String get diagResultTls;
+
+  /// No description provided for @diagResultSocket.
+  ///
+  /// In zh, this message translates to:
+  /// **'与服务器的传输连接失败'**
+  String get diagResultSocket;
+
+  /// No description provided for @diagResultUnsupportedRoute.
+  ///
+  /// In zh, this message translates to:
+  /// **'此路由无法单独探测'**
+  String get diagResultUnsupportedRoute;
+
+  /// No description provided for @diagResultLineBusy.
+  ///
+  /// In zh, this message translates to:
+  /// **'线路正在使用，已跳过主动探测'**
+  String get diagResultLineBusy;
+
+  /// No description provided for @diagResultLineChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'线路状态已变化，请重新检测'**
+  String get diagResultLineChanged;
+
+  /// No description provided for @diagResultNoAudioInfo.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次未能确认设备'**
+  String get diagResultNoAudioInfo;
+
+  /// No description provided for @diagResultAudioIdentified.
+  ///
+  /// In zh, this message translates to:
+  /// **'已识别音频设备'**
+  String get diagResultAudioIdentified;
+
+  /// No description provided for @diagResultVolume.
+  ///
+  /// In zh, this message translates to:
+  /// **'音量 {value}%'**
+  String diagResultVolume(int value);
+
+  /// No description provided for @diagResultMuted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已静音'**
+  String get diagResultMuted;
+
+  /// No description provided for @diagResultRingerOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'来电铃声已关闭'**
+  String get diagResultRingerOff;
+
+  /// No description provided for @diagResultSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'{total} 条启用线路，{confirmed} 条确认已注册'**
+  String diagResultSummary(int total, int confirmed);
+
+  /// No description provided for @diagResultAllDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'所有线路均已停用'**
+  String get diagResultAllDisabled;
+
+  /// No description provided for @diagResultIssues.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 项需关注'**
+  String diagResultIssues(int count);
+
+  /// No description provided for @diagResultDefaultLineIssue.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认线路「{name}」需关注'**
+  String diagResultDefaultLineIssue(String name);
+
   /// 应用名称
   ///
   /// In zh, this message translates to:
@@ -312,7 +492,7 @@ abstract class AppLocalizations {
   /// 诊断设置分组说明
   ///
   /// In zh, this message translates to:
-  /// **'查看设备、注册和通话日志'**
+  /// **'检测网络、线路和音频设备，查看诊断日志'**
   String get settingsDiagnosticsDescription;
 
   /// 关于设置分组名称
@@ -3685,6 +3865,168 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'邮箱已复制'**
   String get aboutEmailCopied;
+
+  /// No description provided for @diagnosticsStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'一键诊断'**
+  String get diagnosticsStart;
+
+  /// No description provided for @diagnosticsPhoneTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'电话机诊断'**
+  String get diagnosticsPhoneTitle;
+
+  /// No description provided for @diagnosticsProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'已检测 {done}/{total} 项'**
+  String diagnosticsProgress(int done, int total);
+
+  /// No description provided for @diagnosticsRerun.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新检测'**
+  String get diagnosticsRerun;
+
+  /// No description provided for @diagnosticsDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'完成'**
+  String get diagnosticsDone;
+
+  /// No description provided for @diagnosticsPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'待检测'**
+  String get diagnosticsPending;
+
+  /// No description provided for @diagnosticsChecking.
+  ///
+  /// In zh, this message translates to:
+  /// **'检测中'**
+  String get diagnosticsChecking;
+
+  /// No description provided for @diagnosticsCheckingItem.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查{name}'**
+  String diagnosticsCheckingItem(String name);
+
+  /// No description provided for @diagnosticsPassed.
+  ///
+  /// In zh, this message translates to:
+  /// **'通过'**
+  String get diagnosticsPassed;
+
+  /// No description provided for @diagnosticsWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'需关注'**
+  String get diagnosticsWarning;
+
+  /// No description provided for @diagnosticsFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'异常'**
+  String get diagnosticsFailed;
+
+  /// No description provided for @diagnosticsSkipped.
+  ///
+  /// In zh, this message translates to:
+  /// **'已跳过'**
+  String get diagnosticsSkipped;
+
+  /// No description provided for @diagnosticsRunFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'检测中断，请重新检测。'**
+  String get diagnosticsRunFailed;
+
+  /// No description provided for @diagnosticsSipLines.
+  ///
+  /// In zh, this message translates to:
+  /// **'SIP 线路'**
+  String get diagnosticsSipLines;
+
+  /// No description provided for @diagnosticsDefaultLine.
+  ///
+  /// In zh, this message translates to:
+  /// **'{name}（默认外呼）'**
+  String diagnosticsDefaultLine(String name);
+
+  /// No description provided for @diagnosticsCheckLine.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查线路配置'**
+  String get diagnosticsCheckLine;
+
+  /// No description provided for @diagnosticsRecordAndPlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'录音并回放'**
+  String get diagnosticsRecordAndPlay;
+
+  /// No description provided for @diagnosticsSpeakerQuestion.
+  ///
+  /// In zh, this message translates to:
+  /// **'听到测试音了吗？'**
+  String get diagnosticsSpeakerQuestion;
+
+  /// No description provided for @diagnosticsMicQuestion.
+  ///
+  /// In zh, this message translates to:
+  /// **'听到自己的录音了吗？'**
+  String get diagnosticsMicQuestion;
+
+  /// No description provided for @diagnosticsHeard.
+  ///
+  /// In zh, this message translates to:
+  /// **'听到了'**
+  String get diagnosticsHeard;
+
+  /// No description provided for @diagnosticsNotHeard.
+  ///
+  /// In zh, this message translates to:
+  /// **'没听到'**
+  String get diagnosticsNotHeard;
+
+  /// No description provided for @diagnosticsNoAudioAdvice.
+  ///
+  /// In zh, this message translates to:
+  /// **'未听到声音，请检查设备、音量和静音设置后再试。'**
+  String get diagnosticsNoAudioAdvice;
+
+  /// No description provided for @diagnosticsAudioBusy.
+  ///
+  /// In zh, this message translates to:
+  /// **'音频设备正在使用，请在空闲时测试。'**
+  String get diagnosticsAudioBusy;
+
+  /// No description provided for @diagnosticsAudioUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前无法开始测试，请检查电话服务和音频设备。'**
+  String get diagnosticsAudioUnavailable;
+
+  /// No description provided for @diagnosticsAudioInterrupted.
+  ///
+  /// In zh, this message translates to:
+  /// **'测试已中断，可在音频空闲时重试。'**
+  String get diagnosticsAudioInterrupted;
+
+  /// No description provided for @diagnosticsAudioFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'音频测试失败，请检查设备和权限后重试。'**
+  String get diagnosticsAudioFailed;
+
+  /// No description provided for @diagnosticsAfterCall.
+  ///
+  /// In zh, this message translates to:
+  /// **'通话结束后可测试'**
+  String get diagnosticsAfterCall;
 
   /// No description provided for @diagnosticsShowLogs.
   ///

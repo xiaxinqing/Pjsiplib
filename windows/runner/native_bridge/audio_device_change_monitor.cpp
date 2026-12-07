@@ -3,6 +3,7 @@
 #include <functiondiscoverykeys_devpkey.h>
 #include <propvarutil.h>
 #include <propsys.h>
+#include <wrl/client.h>
 
 namespace {
 
@@ -69,24 +70,34 @@ void AudioDeviceChangeMonitor::Stop() {
 
 bool AudioDeviceChangeMonitor::GetCurrentAudioRoute(
     SystemAudioRouteInfo* route) const {
-  if (route == nullptr || enumerator_ == nullptr) {
+  if (route == nullptr) {
     return false;
   }
+  Microsoft::WRL::ComPtr<IMMDeviceEnumerator> enumerator = enumerator_;
+  if (!enumerator) {
+    const HRESULT result = ::CoCreateInstance(
+        __uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL,
+        IID_PPV_ARGS(enumerator.GetAddressOf()));
+    if (FAILED(result)) return false;
+  }
   *route = SystemAudioRouteInfo{};
-  const bool has_input = ReadDefaultEndpoint(eCapture, &route->input);
-  const bool has_output = ReadDefaultEndpoint(eRender, &route->output);
+  const bool has_input =
+      ReadDefaultEndpoint(enumerator.Get(), eCapture, &route->input);
+  const bool has_output =
+      ReadDefaultEndpoint(enumerator.Get(), eRender, &route->output);
   return has_input || has_output;
 }
 
 bool AudioDeviceChangeMonitor::ReadDefaultEndpoint(
-    EDataFlow flow, AudioEndpointInfo* endpoint) const {
-  if (endpoint == nullptr || enumerator_ == nullptr) {
+    IMMDeviceEnumerator* enumerator, EDataFlow flow,
+    AudioEndpointInfo* endpoint) {
+  if (endpoint == nullptr || enumerator == nullptr) {
     return false;
   }
 
   IMMDevice* device = nullptr;
   HRESULT result =
-      enumerator_->GetDefaultAudioEndpoint(flow, eConsole, &device);
+      enumerator->GetDefaultAudioEndpoint(flow, eConsole, &device);
   if (FAILED(result) || device == nullptr) {
     return false;
   }

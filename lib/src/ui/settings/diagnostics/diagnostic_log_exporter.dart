@@ -6,7 +6,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-import '../app_identity.dart';
+import '../../../app_identity.dart';
 
 /// 把应用事件日志与 PJSIP 原生日志整理为一个可发送的文本文件。
 ///

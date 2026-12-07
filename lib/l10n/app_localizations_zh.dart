@@ -9,6 +9,106 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get diagResultUnknown => '本次未能读取状态';
+
+  @override
+  String get diagResultNoNetwork => '本机未连接到网络';
+
+  @override
+  String diagResultNetwork(String types) {
+    return '已连接$types';
+  }
+
+  @override
+  String get diagResultEthernet => '有线网络';
+
+  @override
+  String get diagResultMobile => '移动网络';
+
+  @override
+  String get diagResultOtherNetwork => '本地网络';
+
+  @override
+  String get diagResultNetworkChanging => '网络正在切换，稍后重新检测';
+
+  @override
+  String get diagResultRegistered => '账号已注册';
+
+  @override
+  String get diagResultRegistering => '正在注册';
+
+  @override
+  String get diagResultUnregistered => '账号未注册';
+
+  @override
+  String get diagResultRejected => '服务器拒绝注册';
+
+  @override
+  String get diagResultRegUnknown => '注册状态待确认';
+
+  @override
+  String get diagResultResponded => 'SIP 节点已响应';
+
+  @override
+  String get diagResultTimeout => '本次未收到 SIP 响应';
+
+  @override
+  String get diagResultUnconfirmed => '本次信令状态待确认';
+
+  @override
+  String get diagResultDns => '服务器地址解析失败';
+
+  @override
+  String get diagResultTls => 'TLS 握手未完成';
+
+  @override
+  String get diagResultSocket => '与服务器的传输连接失败';
+
+  @override
+  String get diagResultUnsupportedRoute => '此路由无法单独探测';
+
+  @override
+  String get diagResultLineBusy => '线路正在使用，已跳过主动探测';
+
+  @override
+  String get diagResultLineChanged => '线路状态已变化，请重新检测';
+
+  @override
+  String get diagResultNoAudioInfo => '本次未能确认设备';
+
+  @override
+  String get diagResultAudioIdentified => '已识别音频设备';
+
+  @override
+  String diagResultVolume(int value) {
+    return '音量 $value%';
+  }
+
+  @override
+  String get diagResultMuted => '已静音';
+
+  @override
+  String get diagResultRingerOff => '来电铃声已关闭';
+
+  @override
+  String diagResultSummary(int total, int confirmed) {
+    return '$total 条启用线路，$confirmed 条确认已注册';
+  }
+
+  @override
+  String get diagResultAllDisabled => '所有线路均已停用';
+
+  @override
+  String diagResultIssues(int count) {
+    return '$count 项需关注';
+  }
+
+  @override
+  String diagResultDefaultLineIssue(String name) {
+    return '默认线路「$name」需关注';
+  }
+
+  @override
   String get appTitle => 'VPhone';
 
   @override
@@ -115,7 +215,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDiagnostics => '诊断';
 
   @override
-  String get settingsDiagnosticsDescription => '查看设备、注册和通话日志';
+  String get settingsDiagnosticsDescription => '检测网络、线路和音频设备，查看诊断日志';
 
   @override
   String get settingsAbout => '关于';
@@ -1931,6 +2031,93 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutEmailCopied => '邮箱已复制';
 
   @override
+  String get diagnosticsStart => '一键诊断';
+
+  @override
+  String get diagnosticsPhoneTitle => '电话机诊断';
+
+  @override
+  String diagnosticsProgress(int done, int total) {
+    return '已检测 $done/$total 项';
+  }
+
+  @override
+  String get diagnosticsRerun => '重新检测';
+
+  @override
+  String get diagnosticsDone => '完成';
+
+  @override
+  String get diagnosticsPending => '待检测';
+
+  @override
+  String get diagnosticsChecking => '检测中';
+
+  @override
+  String diagnosticsCheckingItem(String name) {
+    return '正在检查$name';
+  }
+
+  @override
+  String get diagnosticsPassed => '通过';
+
+  @override
+  String get diagnosticsWarning => '需关注';
+
+  @override
+  String get diagnosticsFailed => '异常';
+
+  @override
+  String get diagnosticsSkipped => '已跳过';
+
+  @override
+  String get diagnosticsRunFailed => '检测中断，请重新检测。';
+
+  @override
+  String get diagnosticsSipLines => 'SIP 线路';
+
+  @override
+  String diagnosticsDefaultLine(String name) {
+    return '$name（默认外呼）';
+  }
+
+  @override
+  String get diagnosticsCheckLine => '检查线路配置';
+
+  @override
+  String get diagnosticsRecordAndPlay => '录音并回放';
+
+  @override
+  String get diagnosticsSpeakerQuestion => '听到测试音了吗？';
+
+  @override
+  String get diagnosticsMicQuestion => '听到自己的录音了吗？';
+
+  @override
+  String get diagnosticsHeard => '听到了';
+
+  @override
+  String get diagnosticsNotHeard => '没听到';
+
+  @override
+  String get diagnosticsNoAudioAdvice => '未听到声音，请检查设备、音量和静音设置后再试。';
+
+  @override
+  String get diagnosticsAudioBusy => '音频设备正在使用，请在空闲时测试。';
+
+  @override
+  String get diagnosticsAudioUnavailable => '当前无法开始测试，请检查电话服务和音频设备。';
+
+  @override
+  String get diagnosticsAudioInterrupted => '测试已中断，可在音频空闲时重试。';
+
+  @override
+  String get diagnosticsAudioFailed => '音频测试失败，请检查设备和权限后重试。';
+
+  @override
+  String get diagnosticsAfterCall => '通话结束后可测试';
+
+  @override
   String get diagnosticsShowLogs => '显示日志';
 
   @override
@@ -2735,6 +2922,106 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
 
   @override
+  String get diagResultUnknown => '本次未能讀取狀態';
+
+  @override
+  String get diagResultNoNetwork => '本機未連接到網絡';
+
+  @override
+  String diagResultNetwork(String types) {
+    return '已連接$types';
+  }
+
+  @override
+  String get diagResultEthernet => '有線網絡';
+
+  @override
+  String get diagResultMobile => '流動網絡';
+
+  @override
+  String get diagResultOtherNetwork => '本機網絡';
+
+  @override
+  String get diagResultNetworkChanging => '網絡正在切換，請稍後重新檢測';
+
+  @override
+  String get diagResultRegistered => '帳戶已註冊';
+
+  @override
+  String get diagResultRegistering => '正在註冊';
+
+  @override
+  String get diagResultUnregistered => '帳戶未註冊';
+
+  @override
+  String get diagResultRejected => '伺服器拒絕註冊';
+
+  @override
+  String get diagResultRegUnknown => '註冊狀態待確認';
+
+  @override
+  String get diagResultResponded => 'SIP 節點已回應';
+
+  @override
+  String get diagResultTimeout => '本次未收到 SIP 回應';
+
+  @override
+  String get diagResultUnconfirmed => '本次訊號狀態待確認';
+
+  @override
+  String get diagResultDns => '伺服器位址解析失敗';
+
+  @override
+  String get diagResultTls => 'TLS 交握未完成';
+
+  @override
+  String get diagResultSocket => '與伺服器的傳輸連線失敗';
+
+  @override
+  String get diagResultUnsupportedRoute => '此路由無法獨立探測';
+
+  @override
+  String get diagResultLineBusy => '線路使用中，已略過主動探測';
+
+  @override
+  String get diagResultLineChanged => '線路狀態已變更，請重新檢測';
+
+  @override
+  String get diagResultNoAudioInfo => '本次未能確認裝置';
+
+  @override
+  String get diagResultAudioIdentified => '已識別音訊裝置';
+
+  @override
+  String diagResultVolume(int value) {
+    return '音量 $value%';
+  }
+
+  @override
+  String get diagResultMuted => '已靜音';
+
+  @override
+  String get diagResultRingerOff => '來電鈴聲已關閉';
+
+  @override
+  String diagResultSummary(int total, int confirmed) {
+    return '$total 條啟用線路，$confirmed 條確認已註冊';
+  }
+
+  @override
+  String get diagResultAllDisabled => '所有線路均已停用';
+
+  @override
+  String diagResultIssues(int count) {
+    return '$count 項需留意';
+  }
+
+  @override
+  String diagResultDefaultLineIssue(String name) {
+    return '預設線路「$name」需留意';
+  }
+
+  @override
   String get appTitle => 'VPhone';
 
   @override
@@ -2841,7 +3128,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsDiagnostics => '診斷';
 
   @override
-  String get settingsDiagnosticsDescription => '查看裝置、註冊及通話日誌';
+  String get settingsDiagnosticsDescription => '檢測網絡、線路及音訊裝置，查看診斷日誌';
 
   @override
   String get settingsAbout => '關於';
@@ -4655,6 +4942,93 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get aboutEmailCopied => '電郵地址已複製';
+
+  @override
+  String get diagnosticsStart => '一鍵診斷';
+
+  @override
+  String get diagnosticsPhoneTitle => '電話機診斷';
+
+  @override
+  String diagnosticsProgress(int done, int total) {
+    return '已檢測 $done/$total 項';
+  }
+
+  @override
+  String get diagnosticsRerun => '重新檢測';
+
+  @override
+  String get diagnosticsDone => '完成';
+
+  @override
+  String get diagnosticsPending => '待檢測';
+
+  @override
+  String get diagnosticsChecking => '檢測中';
+
+  @override
+  String diagnosticsCheckingItem(String name) {
+    return '正在檢查$name';
+  }
+
+  @override
+  String get diagnosticsPassed => '通過';
+
+  @override
+  String get diagnosticsWarning => '需留意';
+
+  @override
+  String get diagnosticsFailed => '異常';
+
+  @override
+  String get diagnosticsSkipped => '已跳過';
+
+  @override
+  String get diagnosticsRunFailed => '檢測中斷，請重新檢測。';
+
+  @override
+  String get diagnosticsSipLines => 'SIP 線路';
+
+  @override
+  String diagnosticsDefaultLine(String name) {
+    return '$name（預設外撥）';
+  }
+
+  @override
+  String get diagnosticsCheckLine => '檢查線路設定';
+
+  @override
+  String get diagnosticsRecordAndPlay => '錄音並播放';
+
+  @override
+  String get diagnosticsSpeakerQuestion => '聽到測試音了嗎？';
+
+  @override
+  String get diagnosticsMicQuestion => '聽到自己的錄音了嗎？';
+
+  @override
+  String get diagnosticsHeard => '聽到了';
+
+  @override
+  String get diagnosticsNotHeard => '沒有聽到';
+
+  @override
+  String get diagnosticsNoAudioAdvice => '沒有聽到聲音，請檢查裝置、音量及靜音設定後再試。';
+
+  @override
+  String get diagnosticsAudioBusy => '音訊裝置正在使用，請在空閒時測試。';
+
+  @override
+  String get diagnosticsAudioUnavailable => '目前無法開始測試，請檢查電話服務和音訊裝置。';
+
+  @override
+  String get diagnosticsAudioInterrupted => '測試已中斷，可在音訊空閒時再試。';
+
+  @override
+  String get diagnosticsAudioFailed => '音訊測試失敗，請檢查裝置及權限後再試。';
+
+  @override
+  String get diagnosticsAfterCall => '通話結束後可測試';
 
   @override
   String get diagnosticsShowLogs => '顯示日誌';

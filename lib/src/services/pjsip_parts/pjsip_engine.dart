@@ -446,6 +446,7 @@ extension PjsipEngineOperations on PjsipService {
         );
         return;
       }
+      _lineDiagnosticObservations.remove(pAccId.value);
       final account = SipAccountInfo(
         accId: pAccId.value,
         lineName: normalizedLineName,
@@ -664,6 +665,7 @@ extension PjsipEngineOperations on PjsipService {
       return;
     }
 
+    _lineDiagnosticObservations.remove(accId);
     final shouldRegister = original.registrationEnabled;
     final updated = original.copyWith(
       lineName: normalizedLineName,
@@ -1263,6 +1265,7 @@ extension PjsipEngineOperations on PjsipService {
       );
       return;
     }
+    _lineDiagnosticObservations.remove(accId);
     final actionLabel = enabled
         ? account.registrationEnabled
               ? '刷新'
@@ -1344,6 +1347,7 @@ extension PjsipEngineOperations on PjsipService {
       return;
     }
     _hangupNativeCallsIfUiIdle('重启线路前');
+    _lineDiagnosticObservations.remove(accId);
     _refreshStunServersForCurrentAccounts('重启线路前');
     _startOutgoingMediaRecoveryCooldown('重启线路，等待 ICE/STUN 媒体传输重建');
 
@@ -1654,6 +1658,7 @@ extension PjsipEngineOperations on PjsipService {
 
     final stopWatch = Stopwatch()..start();
     _uiState = _uiState.copyWith(isPhoneServiceRestarting: true);
+    _lineDiagnosticObservations.clear();
     _addLog('🔁 准备重启电话服务');
 
     try {
@@ -1786,6 +1791,7 @@ extension PjsipEngineOperations on PjsipService {
       return;
     }
 
+    _lineDiagnosticObservations.remove(accId);
     var accounts = Map<int, SipAccountInfo>.of(_uiState.accounts)
       ..remove(accId);
     final removedPreferredLine =

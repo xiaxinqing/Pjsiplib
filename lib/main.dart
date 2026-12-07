@@ -28,6 +28,7 @@ import 'src/services/native_bridge/native_bridge.dart';
 import 'src/services/pjsip_service.dart';
 import 'src/services/sip_call_end_reason_mapper.dart';
 import 'src/ui/core/app_colors.dart';
+import 'src/ui/settings/diagnostics/phone_diagnostics_dialog.dart';
 import 'src/ui/settings/launch_at_startup_switch.dart';
 import 'src/ui/settings/app_badge_switch.dart';
 import 'src/ui/home/calls/stage/in_call_dtmf_popover.dart';
@@ -93,7 +94,7 @@ part 'src/ui/settings/home_settings_account.dart';
 part 'src/ui/settings/add_account_dialog.dart';
 part 'src/ui/settings/home_settings_audio.dart';
 part 'src/ui/settings/home_settings_call.dart';
-part 'src/ui/settings/home_settings_diagnostics.dart';
+part 'src/ui/settings/diagnostics/diagnostics_settings_tab.dart';
 part 'src/ui/settings/home_settings_about.dart';
 
 Future<void> main(List<String> arguments) async {

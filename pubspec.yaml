@@ -44,6 +44,7 @@ dependencies:
   flutter_volume_controller: ^2.0.1 #音量管理
   connectivity_plus: ^7.2.0 #网路监听
   connectivity_plus_platform_interface: ^2.1.0
+  nm: ^0.5.0 # Linux NetworkManager 的局域网连接状态。
   stream_transform: ^2.1.1
   win32: ^5.15.0
   intl: ^0.20.2

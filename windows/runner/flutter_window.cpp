@@ -138,13 +138,16 @@ void FlutterWindow::ConfigureAudioDeviceChangeChannel() {
           return;
         }
 
-        if (call.method_name() == "getCurrentAudioRoute") {
+        if (call.method_name() == "getCurrentAudioRoute" ||
+            call.method_name() == "readAudioRoute") {
           if (audio_device_change_monitor_ == nullptr) {
             audio_device_change_monitor_ = new AudioDeviceChangeMonitor();
           }
           // The initial registration can fail while the Windows audio service
           // is still starting. A route query doubles as a safe retry.
-          audio_device_change_monitor_->Start(GetHandle());
+          if (call.method_name() == "getCurrentAudioRoute") {
+            audio_device_change_monitor_->Start(GetHandle());
+          }
           SystemAudioRouteInfo route;
           if (!audio_device_change_monitor_->GetCurrentAudioRoute(&route)) {
             result->Success(flutter::EncodableMap{});

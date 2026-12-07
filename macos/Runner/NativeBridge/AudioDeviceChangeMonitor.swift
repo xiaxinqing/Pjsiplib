@@ -43,6 +43,8 @@ final class AudioDeviceChangeMonitor {
                 // 首次注册可能发生在系统音频服务尚未稳定时；查询路由时顺便重试。
                 _ = self.startMonitoring()
                 result(self.currentAudioRoute())
+            case "readAudioRoute":
+                result(self.currentAudioRoute())
             default:
                 result(FlutterMethodNotImplemented)
             }

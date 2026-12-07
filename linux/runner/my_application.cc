@@ -158,10 +158,15 @@ static void audio_device_method_call_cb(FlMethodChannel*,
     return;
   }
 
-  if (g_strcmp0(method, "getCurrentAudioRoute") == 0) {
+  const bool read_only = g_strcmp0(method, "readAudioRoute") == 0;
+  if (read_only || g_strcmp0(method, "getCurrentAudioRoute") == 0) {
+    LinuxAudioDeviceChangeMonitor query(nullptr);
+    auto* monitor = read_only ? &query : self->audio_device_monitor;
     LinuxSystemAudioRouteInfo route;
-    if (!self->audio_device_monitor->Start() ||
-        !self->audio_device_monitor->GetCurrentAudioRoute(&route)) {
+    const bool reused_route = read_only &&
+        self->audio_device_monitor->GetCurrentAudioRoute(&route);
+    if (!reused_route &&
+        (!monitor->Start() || !monitor->GetCurrentAudioRoute(&route))) {
       g_autoptr(FlMethodResponse) response =
           FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
       fl_method_call_respond(method_call, response, nullptr);

@@ -143,6 +143,7 @@ extension PjsipCallOperations on PjsipService {
       );
       return;
     }
+    _interruptDiagnosticAudioTest();
     final useDialWorker =
         Platform.isMacOS || Platform.isWindows || Platform.isLinux;
     final settled = useDialWorker ? Completer<bool>() : null;
@@ -250,9 +251,8 @@ extension PjsipCallOperations on PjsipService {
       callSetting.ref.vid_cnt = 0;
       callSetting.ref.txt_cnt = 0;
 
-      // Enable SRTP for TLS accounts
       if (account.transport == SipTransport.tls) {
-        callSetting.ref.req_keyframe_method = 0; // Placeholder for future use
+        callSetting.ref.req_keyframe_method = 0; // 语音通话关闭视频关键帧请求。
       }
       _pjStr(pjUri.ref, dstUri);
       final status = _bindings.pjsua_call_make_call(
@@ -940,6 +940,7 @@ extension PjsipCallOperations on PjsipService {
 
   void _putCall(CallInfo call, {bool makeActive = false}) {
     final previous = _uiState.calls[call.callId];
+    if (previous == null) _interruptDiagnosticAudioTest();
     final nextCall = _withHoldTimingMetrics(previous, call);
     final calls = Map<int, CallInfo>.of(_uiState.calls)
       ..[nextCall.callId] = nextCall;

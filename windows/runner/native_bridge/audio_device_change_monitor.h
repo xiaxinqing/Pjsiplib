@@ -54,7 +54,8 @@ class AudioDeviceChangeMonitor final : public IMMNotificationClient {
   ~AudioDeviceChangeMonitor();
 
   void NotifyDevicesChanged();
-  bool ReadDefaultEndpoint(EDataFlow flow, AudioEndpointInfo* endpoint) const;
+  static bool ReadDefaultEndpoint(IMMDeviceEnumerator* enumerator,
+                                  EDataFlow flow, AudioEndpointInfo* endpoint);
 
   std::atomic<ULONG> reference_count_{1};
   IMMDeviceEnumerator* enumerator_ = nullptr;

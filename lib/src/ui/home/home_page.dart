@@ -159,8 +159,13 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
 
   // 通话中软键盘及诊断页的局部界面状态。
   bool _showInCallDialpad = false;
-  bool _showDiagnosticLogs = true;
-  bool _exportingDiagnosticLogs = false;
+  final _showDiagnosticLogs = ValueNotifier(true);
+  final _diagnosticLogScrollStorage = PageStorageBucket();
+  final _exportingDiagnosticLogs = ValueNotifier(false);
+  late final _diagnosticSettings = Listenable.merge([
+    _showDiagnosticLogs,
+    _exportingDiagnosticLogs,
+  ]);
 
   // DTMF 键盘使用独立浮层，避免展开时推动主舞台内容和操作按钮。
   final OverlayPortalController _inCallDialpadOverlayController =
@@ -243,6 +248,8 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
       timer.cancel();
     }
     _numberController.removeListener(_handleNumberControllerChanged);
+    _showDiagnosticLogs.dispose();
+    _exportingDiagnosticLogs.dispose();
     _numberFocusNode.dispose();
     _contactListScrollController.dispose();
     _contactSearchController.dispose();

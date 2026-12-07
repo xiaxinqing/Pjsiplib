@@ -54,11 +54,13 @@ class AudioDeviceChangeController {
   ///
   /// 跟随系统模式下，PJSIP 使用默认设备 ID；设备的真实名称由系统 API 提供，
   /// 不再根据 PJSIP 枚举名称猜测。
-  Future<SystemAudioRoute?> getCurrentAudioRoute() async {
+  Future<SystemAudioRoute?> getCurrentAudioRoute({
+    bool readOnly = false,
+  }) async {
     if (!isSupported) return null;
     try {
       final value = await _channel.invokeMethod<Object?>(
-        'getCurrentAudioRoute',
+        readOnly ? 'readAudioRoute' : 'getCurrentAudioRoute',
       );
       return SystemAudioRoute.fromMap(value);
     } on MissingPluginException {

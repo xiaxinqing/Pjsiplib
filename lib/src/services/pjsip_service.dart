@@ -6,22 +6,26 @@ import 'dart:math' as math;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show AppLifecycleListener;
+import 'package:flutter/widgets.dart' show AppLifecycleListener, Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart'
     show MethodChannel, MissingPluginException, PlatformException, rootBundle;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../l10n/app_localizations.dart';
 import '../app_identity.dart';
 import '../generated/pjsip_bindings.g.dart';
 import '../localization/audio_settings_localizer.dart';
 import '../localization/app_runtime_localizer.dart';
 import '../localization/call_history_localizer.dart';
+import '../ui/settings/diagnostics/diagnostic_log_exporter.dart';
+import '../ui/settings/diagnostics/sip_options_probe.dart';
 import 'call_history_database.dart';
 import 'call_recording_storage.dart';
 import 'storage_manager.dart';
 import 'contact_service.dart';
-import 'diagnostic_log_exporter.dart';
+import 'linux_lan_connectivity.dart';
+import 'macos_lan_connectivity.dart';
 import 'native_bridge/audio_device_change_controller.dart';
 import 'native_bridge/pjsip_dial_worker.dart';
 import 'sip_call_end_reason_mapper.dart';
@@ -31,6 +35,13 @@ import '../../utils/toast_util.dart';
 part 'pjsip_parts/pjsip_log_model.dart';
 
 part 'pjsip_parts/pjsip_network_models.dart';
+
+part '../ui/settings/diagnostics/phone_diagnostics_runner.dart';
+part '../ui/settings/diagnostics/diagnostic_report.dart';
+part '../ui/settings/diagnostics/network_diagnostic.dart';
+part '../ui/settings/diagnostics/line_diagnostic.dart';
+part '../ui/settings/diagnostics/audio_diagnostic.dart';
+part '../ui/settings/diagnostics/phone_diagnostic_localizer.dart';
 
 part 'pjsip_parts/pjsip_audio_models.dart';
 
@@ -72,6 +83,19 @@ part 'pjsip_parts/pjsip_persistence.dart';
 const String _blindTransferLocalReleaseReason = 'blind transfer local release';
 
 class PjsipService extends Notifier<PjsipUIState> {
+  PjsipService({Connectivity? connectivity}) {
+    _connectivity =
+        connectivity ??
+        switch (Platform.operatingSystem) {
+          'windows' => WindowsLanConnectivity(
+            onDiagnostic: _recordNetworkDiagnostic,
+          ),
+          'macos' => MacosLanConnectivity(),
+          'linux' => LinuxLanConnectivity(),
+          _ => Connectivity(),
+        };
+  }
+
   /// 与 PJSIP 编译时的 PJSUA_MAX_ACC 保持一致，避免第 65 条线路触发底层断言。
   static const int maxAccountCount = 64;
   static const String accountLimitMessage =
@@ -166,6 +190,7 @@ class PjsipService extends Notifier<PjsipUIState> {
   AppLifecycleListener? _appLifecycleListener;
   final Map<int, DateTime> _lastAutomaticRegistrationAttemptAt =
       <int, DateTime>{};
+  final _lineDiagnosticObservations = <int, _SipRegistrationObservation>{};
   final List<PjsipLog> _pendingLogs = <PjsipLog>[];
   bool _ipChangeInProgress = false;
   bool _ipChangeHadError = false;
@@ -176,9 +201,7 @@ class PjsipService extends Notifier<PjsipUIState> {
   bool _loggedMacOsFallbackWrite = false;
   String? _preferredDefaultLineKey;
   Future<void> _seatPersistQueue = Future<void>.value();
-  late final Connectivity _connectivity = Platform.isWindows
-      ? WindowsLanConnectivity(onDiagnostic: _recordNetworkDiagnostic)
-      : Connectivity();
+  late final Connectivity _connectivity;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   Set<ConnectivityResult>? _lastConnectivityTypes;
   PjsipLog? _lastNetworkDiagnostic;
@@ -401,6 +424,7 @@ class PjsipService extends Notifier<PjsipUIState> {
     _stopAllCallRecordings(CallRecordingStatus.interrupted);
     _stopCallRecordingPlayback(updateUi: false);
     _stopCallTimer();
+    _interruptDiagnosticAudioTest();
     _stopMicrophoneTestRecorder();
     _stopSpeakerTestPlayer();
     _stopIncomingRingtone();
@@ -491,11 +515,10 @@ class PjsipService extends Notifier<PjsipUIState> {
     _addLog('⏹ 引擎已关闭');
   }
 
-  /// Stops every PJSIP producer before the app closes its local database.
+  /// 应用退出时先停止 PJSIP，并在关闭本地数据库前写完最后的通话记录。
   ///
-  /// `pjsua_destroy()` can enqueue final call-state callbacks from a native
-  /// worker thread. The short event-loop grace period lets those callbacks
-  /// archive their final call records before the database rejects new writes.
+  /// 原生工作线程可能在 `pjsua_destroy()` 期间投递最后一批通话状态回调，
+  /// 因此需要给事件循环留出时间，让这些回调完成记录归档。
   Future<void> shutdownForApplicationExit() {
     return _applicationShutdownFuture ??= _shutdownForApplicationExit();
   }
@@ -523,9 +546,8 @@ class PjsipService extends Notifier<PjsipUIState> {
       stop();
     }
 
-    // NativeCallable.listener delivers native callbacks asynchronously. Once
-    // pjsua_destroy() has returned, this delay only drains callbacks that were
-    // already queued; it does not keep the SIP engine alive.
+    // NativeCallable.listener 异步投递原生回调。引擎销毁后稍等片刻，
+    // 让已经排队的回调在数据库关闭前执行完毕。
     await Future<void>.delayed(const Duration(milliseconds: 100));
 
     try {
@@ -569,6 +591,7 @@ class PjsipService extends Notifier<PjsipUIState> {
     _recording.stoppingAll = true;
     _stopAllCallRecordings(CallRecordingStatus.interrupted);
     _stopCallRecordingPlayback(updateUi: false);
+    _interruptDiagnosticAudioTest();
     _stopMicrophoneTestRecorder();
     _stopSpeakerTestPlayer();
     _stopIncomingRingtone();

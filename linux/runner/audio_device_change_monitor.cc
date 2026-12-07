@@ -66,6 +66,10 @@ bool LinuxAudioDeviceChangeMonitor::Start() {
     pa_threaded_mainloop_wait(mainloop_);
   }
 
+  if (!on_devices_changed_) {
+    pa_threaded_mainloop_unlock(mainloop_);
+    return true;
+  }
   pa_context_set_subscribe_callback(context_, SubscribeCallback, this);
   pa_operation* operation = pa_context_subscribe(
       context_,
